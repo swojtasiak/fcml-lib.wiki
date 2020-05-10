@@ -242,7 +242,7 @@ The dialect is ready, so let's initialize the disassembler instance using fcml_f
 
 ```c
 fcml_st_disassembler *disassembler;
-error = fcml_fn_disassembler_init( dialect, &disassembler );
+error = fcml_fn_disassembler_init(dialect, &disassembler);
 ```
 
 To make code a bit clearer, error handling has been avoided in this case, but it should be implemented in the same way as in case of the dialect initialization. All possible error codes are defined in the header file fcml_errors.h
@@ -251,7 +251,7 @@ Having initialized the dialect and disassembler, there is the last thing to be d
 
 ```c
 fcml_st_disassembler_result result;
-fcml_fn_disassembler_result_prepare( &result );
+fcml_fn_disassembler_result_prepare(&result);
 ```
 
 That is all, the disassembler is prepared to do its job, so let's try to disassemble a piece of example machine code.
@@ -273,7 +273,7 @@ The disassembler is configured but we still have not provided any machine code y
 
 ```c
 context.code = code;
-context.code_length = sizeof( code );
+context.code_length = sizeof(code);
 ```
 
 The code should be a pointer to an array of bytes which contains instruction machine code and code_length of course holds the length of the array in bytes.
@@ -303,7 +303,7 @@ context.disassembler = disassembler;
 context.configuration.enable_error_messages = FCML_TRUE;
 context.configuration.short_forms = FCML_TRUE;
 context.code = code;
-context.code_length = sizeof( code );
+context.code_length = sizeof(code);
 context.entry_point.op_mode = FCML_OM_32_BIT;
 context.entry_point.address_size_attribute = FCML_DS_UNDEF;
 context.entry_point.operand_size_attribute = FCML_DS_UNDEF;
@@ -315,14 +315,14 @@ Now we are ready to disassemble the first piece of machine code, so let's do it.
 ```c
 LIB_EXPORT fcml_ceh_error LIB_CALL fcml_fn_disassemble(
     fcml_st_disassembler_context *context, 
-    fcml_st_disassembler_result *result );
+    fcml_st_disassembler_result *result);
 ```
 
 The function gets the disassembler context and disassembler result as arguments:
 
 ```c
-error = fcml_fn_disassemble( &context, &result );
-if( !error ) {
+error = fcml_fn_disassemble(&context, &result);
+if (!error) {
     …
 }
 ```
@@ -334,11 +334,11 @@ There is also fcml_st_instruction_details structure which consists of additional
 Now we have a general instruction model, but what if we would like to print a textual representation of the instruction for the user? There is nothing easier than that. You only have to configure a instruction renderer and render the GIM to the provided buffer. So let's do it, but at first take a look at the function we will use to render our instruction model:
 
 ```c	
-LIB_EXPORT fcml_ceh_error LIB_CALL fcml_fn_render( fcml_st_dialect *dialect,
+LIB_EXPORT fcml_ceh_error LIB_CALL fcml_fn_render(fcml_st_dialect *dialect,
     fcml_st_render_config *config, 
     fcml_char *buffer, 
     fcml_usize buffer_len,
-    fcml_st_disassembler_result *result );
+    fcml_st_disassembler_result *result);
 ```
 
 This function needs quite a few parameters, but take into account that there is only one argument that has to be carefully prepared. It is fcml_st_render_config structure which configures some aspects of the rendering process. It is also not so complicated, because it contains only a few rendering flags (see: Instruction renderer) and padding configuration. So let's prepare the configuration:
@@ -360,8 +360,8 @@ Remember that the buffer is also reusable and does not have to be cleaned betwee
 We have prepared all needed parameters, so let's render the instruction from the disassembler result:
 
 ```c	
-fcml_ceh_error error = fcml_fn_render( dialect, render_config, 
-    buffer, sizeof( buffer ), result );
+fcml_ceh_error error = fcml_fn_render(dialect, render_config, 
+    buffer, sizeof(buffer), result);
 ```
 
 As you can see we pass the whole disassembler result structure to the renderer. It is important to note that in order to render the instruction we need the whole result, a GIM is not enough here. It is why the whole result is passed as the parameter, because it contains fcml_st_instruction_details structure which is also used by the renderer. Although it is possible to prepare such a disassembler result by hand and pass it the renderer, it would be very risky (mostly because there is some information destined only for renderers like hints), so remember to use renderers only with structures prepared by FCML disassembler. The last thing to remember is to use the same dialect that was used by the disassembler.
@@ -369,9 +369,9 @@ As you can see we pass the whole disassembler result structure to the renderer. 
 When resources are no longer needed they have to be freed. The following source code frees the disassembler result, disassembler itself and the dialect:
 
 ```c	
-fcml_fn_disassembler_result_free( &dis_result );
-fcml_fn_disassembler_free( disassembler );
-fcml_fn_dialect_free( dialect );
+fcml_fn_disassembler_result_free(&dis_result);
+fcml_fn_disassembler_free(disassembler);
+fcml_fn_dialect_free(dialect);
 ```
 
 Remember that fcml_fn_disassembler_result_free function does not free the result structure itself. It is only responsible for freeing all structures allocated by the disassembler which are accessible through the disassembler result, like error messages for instance. It is why you can still reuse the structure, even if it was freed before.
