@@ -1,0 +1,101 @@
+The following sections explain how to download and install FCML under GNU/Linux and Windows systems.
+
+# Downloading
+
+Follows this link https://github.com/swojtasiak/fcml-lib/releases[Releases] in order to download the current FCML distribution package. The distribution package contains source code and predefined binaries for Windows.
+
+# GNU/Linux
+
+FCML uses autotools, so its installing process is standardized and follows all autotools rules. Consequently everything you have to do is to execute the following commands:
+
+```sh
+./configure
+make && make install
+```
+
+Then, in order to check if everything works as expected you should execute unit tests using the following command:
+
+```sh
+make check
+```
+
+It should return a test execution report, like that one:
+
+```
+Test [Internal unit tests]: 
+Run Summary:      Type         Ran     Passed     Failed 
+                suites          13         13          0 
+                 tests         184        184          0 
+               asserts        1772       1772          0 
+PASS: fcml_internal_check 
+============= 
+1 test passed 
+============= 
+…
+Test [Public API tests]: 
+Run Summary:      Type         Ran     Passed     Failed 
+                suites          28         28          0 
+                 tests         610        610          0 
+               asserts        8096       8096          0 
+PASS: fcml_public_check 
+============= 
+1 test passed 
+============= 
+```
+
+FCML library does not have any external dependencies and as such the build process is quite straightforward and is very unlikely to fail. Anyway, if needed you can customize the build process by adding additional options to the configure script. For instance, in order to build only the static library, you can disable the shared one by adding –-disable-shared option as follows:
+
+```sh
+./configure --disable-shared
+```
+
+Use `--help` parameter in order to display all available configuration options. Do not hesitate to read INSTALL file in the distribution archive, which describes installation process in every detail.
+
+If you have Doxygen installed the API documentation will be also generated.
+
+# Windows
+
+Process of building Windows binaries is a bit more complicated and it is why dedicated archives with pre-built libraries are released. Anyway if you would like to built them on your own please follow the following guide:
+
+## MinGW
+
+In case of MinGW the build process is quite straightforward as long as we do not want to build a library with undecorated symbol names. In such a case the configure script should be used the same way as in the case of UNIX-like systems. For instance: 
+
+```sh
+./configure
+make && make install
+```
+
+Remember that such libraries are not compatible with Visual Studio, because Visual Studio uses http://www.transmissionzero.co.uk/computing/advanced-mingw-dll-topics/[different symbol decorations]. Of course you can generate undecorated symbols using the MinGW tools chain, but it is a bit more advanced task and it is out of scope of this manual (see dlltool and module definition files).
+
+If you would like to build binaries for x86_64 architecture you have to install http://mingw-w64.sourceforge.net/[mingw-w64] and then set the appropriate host running the configure script:
+
+```
+$ ./configure --host=x86_64-w64-mingw32
+…
+***************************************************
+fcml version 1.2.2
+Host CPU.........: x86_64 
+Host OS:.........: mingw32 
+Prefix:..........: /usr/local 
+Debug Build......: no 
+Shared Library...: yes 
+Compiler.........: x86_64-w64-mingw32-gcc -std=gnu99 -g -O2 
+Linker...........: C:/mingw64/x86_64-w64-mingw32/bin/ld.exe 
+Doxygen..........: NONE 
+***************************************************
+```
+
+In the report "Host CPU" should point to the appropriate CPU architecture.
+
+If you have Doxygen installed the API documentation will also be generated. As you could see in the example above Doxygen was not found.
+
+## Visual Studio
+
+There are VS solutions prepared for Visual Studio available in win32 directory. Everything you need to do is to load such a solution using your Visual Studio and click build. All paths are relative to the distribution directory so everything should be built without any problems. You can also choose between a few configurations in order to build static or dynamic libraries. Solutions support x86 and x64 builds.
+
+Remember that header files available in ${DIST_DIR}/include have to be added as include directory to the destination project in order to use the built libraries.
+
+Visual Studio Express is fully supported, so if you do not have access to the full version, you can build the library using the express version. 
+
+Bear in mind that the library itself is being developed under GNU/Linux so Visual Studio solutions may not be up to date for `master` branch.
